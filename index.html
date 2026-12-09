@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f5fe0">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="אנגלית לדרך">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>אנגלית לדרך</title>
+<meta name="claude:search" content="אפליקציה בעברית לחיזוק אנגלית לטיולים ברמה בסיסית פלוס. מתרגלים לפי נושאים כמו שדה תעופה, מלון, מסעדה, תחבורה וטבע: הבנת הנשמע, דיבור למיקרופון, קריאת שלטים, כתיבה וסידור משפטים, עם כרטיסיות חזרה מרווחת. מעוצבת ככרטיס עלייה למטוס, עם אימון יומי, משפטי הצלה שיחות מוכנות בקול ומשפטי הצלה, בשלוש רמות קושי. English learning app for travelers, Duolingo-like.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, confident travel companion; short Hebrew lines, English always big and audible
+   IDEA: an airline boarding pass + airport gates: every topic is a gate, the daily session is your flight
+   PICTURE: a large boarding pass (route TLV → today's gate, progress, streak stub with week stamps)
+   COLOUR and TYPE: sky blue field, white paper, coral accent; Rubik for Hebrew and English
+   LAYOUT: sky band with pass, gates grid, rescue phrases, chat; full-screen practice sheet */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1222);--card:light-dark(#fff,#141e33);--soft:light-dark(#eef3fc,#18233b);--ink:light-dark(#0f1b2d,#e9eefa);--mute:light-dark(#56657d,#9aa8c0);--line:light-dark(#dbe3f0,#26324c);--sky:light-dark(#1f5fe0,#12306e);--sky2:light-dark(#1a51c2,#0e2657);--blue:light-dark(#1f5fe0,#6e9bff);--acc:light-dark(#f2522f,#ff7a5c);--ok:light-dark(#0b8f63,#3dd69c);--okbg:light-dark(#e3f6ee,#0f2e25);--badbg:light-dark(#fdebe6,#3a1a14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}h2{font-size:clamp(26px,3.4vw,34px);font-weight:800}
+.en{direction:ltr;unicode-bidi:isolate;text-align:left}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:48px;padding:0 22px;border-radius:14px;font-weight:700;background:var(--acc);color:#fff;font-size:17px}
+.btn.ghost{background:var(--soft);color:var(--ink)}.btn:disabled{opacity:.45;cursor:default}
+.ico{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;background:var(--soft);color:var(--blue);flex:none}.ico svg{width:22px;height:22px}
+.lead{color:var(--mute);margin:8px 0 0;max-width:62ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.sky{background:var(--sky);color:#fff;position:relative;overflow:hidden}
+.sky::before{content:"";position:absolute;inset:auto -10% -40% -10%;height:70%;background:radial-gradient(60% 60% at 30% 100%,rgba(255,255,255,.16),transparent 70%)}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px;position:relative}
+.top h1{font-size:clamp(34px,5vw,52px);font-weight:800}.top p{margin:6px 0 0;opacity:.85}
+.save{font-size:13px;opacity:.85;margin-top:8px}.lvw{text-align:end}
+.lvl{display:inline-flex;background:rgba(255,255,255,.14);border-radius:24px;padding:4px;gap:2px}
+.lvl button{min-height:40px;padding:0 14px;border-radius:20px;color:#fff;font-weight:500;font-size:15px}
+.lvl button[aria-pressed=true]{background:#fff;color:var(--sky2)}
+@media(max-width:600px){.lvw{text-align:start;width:100%}.lvl{display:flex}.lvl button{flex:1;padding:0 6px}}
+.pass{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 250px;background:var(--card);color:var(--ink);border-radius:24px;box-shadow:0 24px 60px rgba(4,20,60,.35)}
+.pm{padding:clamp(20px,3vw,34px)}
+.plab{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;font-weight:500;gap:8px;flex-wrap:wrap}
+.route{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin:18px 0 6px;direction:ltr}
+.code{font-size:clamp(40px,7vw,64px);font-weight:800;letter-spacing:-.02em;line-height:1}
+.code small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0;margin-top:6px;direction:rtl;text-align:left}
+.code.to{color:var(--blue);text-align:right}.code.to small{text-align:right}
+.fly{position:relative;height:30px}.fly::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed var(--line)}
+.fly svg{position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);color:var(--acc);background:var(--card);padding:0 4px;box-sizing:content-box}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0;border-top:1px solid var(--line);padding-top:16px}
+.fields span{display:block;font-size:13px;color:var(--mute)}.fields b{font-size:18px}
+.bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .6s}
+.goal{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:6px}
+.pgo{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.pgo .btn{flex:1 1 220px;min-height:56px;font-size:18px}
+.stub{border-inline-start:2px dashed var(--line);padding:clamp(20px,3vw,30px);display:flex;flex-direction:column;gap:16px;position:relative}
+.stub::before,.stub::after{content:"";position:absolute;inset-inline-start:-13px;width:24px;height:24px;border-radius:50%;background:var(--sky)}
+.stub::before{top:-12px}.stub::after{bottom:-12px}
+.big{font-size:48px;font-weight:800;line-height:1}.big small{font-size:15px;font-weight:500;color:var(--mute);margin-inline-start:6px}
+.sl{font-size:13px;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px;color:var(--mute)}
+.week i{display:block;aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);margin-bottom:4px}
+.week i.on{border:2px solid var(--blue);background:color-mix(in srgb,var(--blue) 18%,transparent)}.week i.full{background:var(--blue);border-color:var(--blue)}
+@media(max-width:760px){.pass{grid-template-columns:1fr}.stub{border-inline-start:0;border-top:2px dashed var(--line);display:grid;grid-template-columns:1fr 1fr;align-items:start}.stub .week,.stub .wl{grid-column:1/-1}.stub::before,.stub::after{top:-13px;bottom:auto;inset-inline-start:-12px}.stub::after{inset-inline-start:auto;inset-inline-end:-12px}}
+@media(max-width:420px){.fields{grid-template-columns:1fr 1fr}.fields div:last-child{display:none}}
+</style>
+<header class="sky band">
+ <div class="wrap">
+  <div class="top"><div><h1>אנגלית לדרך</h1><p>לשמוע, לדבר, לקרוא ולכתוב באנגלית לקראת הטיול הבא.</p></div><div class="lvw"><div class="lvl" role="group" aria-label="רמת קושי"><button data-lv="0">מתחיל</button><button data-lv="1">בסיסי פלוס</button><button data-lv="2">מתקדם</button></div><div class="save" id="lvd"></div></div></div>
+  <div class="pass">
+   <div class="pm">
+    <div class="plab"><span>כרטיס עלייה · האימון היומי</span><span id="pdate"></span></div>
+    <div class="route">
+     <div class="code">TLV<small>מה שאתה כבר יודע</small></div>
+     <div class="fly"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(270 12 12)"/></svg></div>
+     <div class="code to" id="pcode">AIR<small id="pto">שדה תעופה</small></div>
+    </div>
+    <div class="fields"><div><span>יעד היום</span><b id="pdest">—</b></div><div><span>משך</span><b id="pdur">כ־10 דק׳</b></div><div><span>תרגילים</span><b id="pcount">14</b></div></div>
+    <div class="goal"><span>מטרה יומית</span><span><b id="pxp">0</b> / 60 נק׳</span></div>
+    <div class="bar"><i id="pbar" style="width:0"></i></div>
+    <div class="pgo"><button class="btn" id="goDaily">עלייה למטוס: התחל אימון</button><button class="btn ghost" id="goDlg">שיחה מוכנה</button></div>
+   </div>
+   <div class="stub">
+    <div><div class="sl">רצף</div><div class="big" id="streak">0<small>ימים</small></div></div>
+    <div><div class="sl">מילים ומשפטים שנלמדו</div><div class="big" id="learned">0<small>מתוך 170</small></div></div>
+    <div class="wl sl">השבוע</div>
+    <div class="week" id="week"></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.gates{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:22px}
+.gate{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:start;transition:transform .15s,box-shadow .15s}
+.gate:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(10,30,80,.12)}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gc{font-size:30px;font-weight:800;color:var(--blue);direction:ltr}
+.gn{font-size:12px;color:var(--mute);background:var(--soft);border-radius:8px;padding:3px 8px}
+.gate h3{font-size:20px}.gate p{margin:0;color:var(--mute);font-size:14px}
+.gm{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}.gm .bar{flex:1;height:8px}
+.gate.today{border:2px solid var(--blue)}
+</style>
+<section class="band"><div class="wrap">
+ <h2>השערים שלך</h2>
+ <p class="lead">כל שער הוא מצב אמיתי מהטיול. לחץ על שער כדי לראות את המשפטים, לשמוע אותם ולהתאמן רק עליו.</p>
+ <div class="gates" id="gates"></div>
+</div></section>
+
+<style>
+.scen{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.chip{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:500;font-size:16px}
+.chip:hover{border-color:var(--blue);color:var(--blue)}.chip[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.demo{background:var(--soft);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:85%;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:18px}
+.bub.me{align-self:flex-end;background:var(--blue);color:#fff;border:0}
+.bub small{display:block;color:var(--mute);font-size:14px;margin-top:4px;text-align:right;direction:rtl}
+.cm{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.cm.me{align-items:flex-end}
+.tools{display:flex;gap:6px}.tools button{min-height:36px;padding:0 12px;border-radius:18px;background:var(--soft);font-size:14px}
+.dopts{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow-y:auto}
+.dopt{display:flex;gap:10px;align-items:center}
+.dtx{flex:1;text-align:start;background:var(--soft);border-radius:14px;padding:10px 14px;min-height:52px}
+.dtx b{display:block;font-weight:500;font-size:17px}.dtx span{color:var(--mute);font-size:14px}
+.dmic{display:flex;align-items:center;gap:14px}.dmic .mic{width:68px;height:68px;margin:0;flex:none}.dmic .mic svg{width:30px;height:30px}
+.dend{display:flex;flex-direction:column;gap:12px;text-align:center}.dend b{font-size:20px;color:var(--ok)}
+@media(max-width:760px){.dl{grid-template-columns:1fr}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap dl">
+ <div>
+  <h2>שיחות מוכנות</h2>
+  <p class="lead">הצד השני מדבר אליך באנגלית ואתה עונה בקול. לכל שאלה יש תשובות לדוגמה, ובמצב אתגר רואים אותן רק בעברית ואתה צריך להגיד אותן באנגלית לבד.</p>
+  <div class="scen" id="dscen"></div>
+ </div>
+ <div class="demo" aria-hidden="true">
+  <div class="bub en">Good evening! How can I help you?<small>ערב טוב! איך אפשר לעזור?</small></div>
+  <div class="bub me en">I have a reservation under the name Cohen.</div>
+  <div class="bub en">Welcome! For how many nights?<small>ברוך הבא! לכמה לילות?</small></div>
+ </div>
+</div></section>
+
+<style>
+.res{background:var(--soft)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:22px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.row .tx{flex:1}.row .tx b{display:block;font-weight:500;font-size:17px}.row .tx span{color:var(--mute);font-size:14px}
+.rh{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+</style>
+<section class="band res"><div class="wrap">
+ <div class="rh"><div><h2>משפטי הצלה</h2><p class="lead">עשרה משפטים שכדאי לדעת בעל פה לפני הטיסה. הם יעזרו לך בכל מצב שבו לא הבנת.</p></div><button class="btn" id="goRes">תרגל אותם</button></div>
+ <div class="rgrid" id="rescue"></div>
+</div></section>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
+.ov.open{display:flex}
+.ovh{display:flex;align-items:center;gap:14px;padding:12px max(4vw,14px);border-bottom:1px solid var(--line)}
+.ovh .bar{flex:1;height:12px}
+.x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--soft)}
+.ovb{flex:1;overflow-y:auto;padding:24px max(4vw,14px) 40px}
+.inner{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.kind{font-size:14px;font-weight:700;color:var(--blue)}
+.prompt{font-size:clamp(24px,4.6vw,32px);font-weight:700;line-height:1.25}
+.say{font-size:clamp(22px,4vw,28px);font-weight:500}
+.sayrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.play{width:88px;height:88px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(31,95,224,.35)}
+.play svg{width:40px;height:40px}.play.sm{width:56px;height:56px}.play.sm svg{width:24px;height:24px}
+.opts{display:grid;gap:10px}
+.opt{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:10px 16px;text-align:start;font-size:18px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.bad{border-color:var(--acc);background:var(--badbg)}.opt:disabled{cursor:default}
+.sign{background:#10213f;color:#fff;border-radius:16px;padding:20px 22px;font-size:18px;line-height:1.6;white-space:pre-line;border:4px solid #2a3f66;font-weight:500}
+.sign b{color:#ffd166;display:block;font-size:14px;margin-bottom:6px;font-weight:700}
+.line{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;direction:ltr}
+.bank{display:flex;flex-wrap:wrap;gap:8px;direction:ltr}
+.tile{min-height:46px;padding:0 14px;border-radius:12px;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;font-size:18px;font-weight:500}
+.tile.used{visibility:hidden}
+.inp{width:100%;font:inherit;font-size:20px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);direction:ltr}
+.mic{width:96px;height:96px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;margin:0 auto;box-shadow:0 10px 24px rgba(242,82,47,.35)}
+.mic svg{width:42px;height:42px}.mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 18px rgba(242,82,47,.12)}}
+.heard{min-height:54px;background:var(--soft);border-radius:14px;padding:12px 16px;font-size:19px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.ai{background:var(--soft);border-radius:14px;padding:14px 16px;white-space:pre-line}
+.ovf{border-top:1px solid var(--line);padding:14px max(4vw,14px) calc(14px + env(safe-area-inset-bottom));background:var(--card)}
+.ovf .inner{flex-direction:row;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ovf.ok{background:var(--okbg)}.ovf.bad{background:var(--badbg)}
+.fb{flex:1 1 260px;font-size:16px}.fb b{display:block;font-size:19px}.ovf.ok .fb b{color:var(--ok)}.ovf.bad .fb b{color:var(--acc)}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rate .btn{padding:0 8px;font-size:16px}
+.stamp{width:min(260px,70vw);aspect-ratio:1;border-radius:50%;border:6px double var(--acc);color:var(--acc);display:grid;place-items:center;text-align:center;margin:10px auto;transform:rotate(-8deg);font-weight:800;animation:land .5s ease-out}
+.stamp div{font-size:40px;line-height:1.05}.stamp small{display:block;font-size:16px;font-weight:500}
+@keyframes land{from{transform:rotate(-8deg) scale(1.6);opacity:0}}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}.sum div{background:var(--soft);border-radius:14px;padding:14px}.sum b{display:block;font-size:28px}
+.plist{display:flex;flex-direction:column;gap:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section class="ov" id="prac" aria-modal="true" role="dialog">
+ <div class="ovh"><button class="x" data-close aria-label="סגור">×</button><div class="bar"><i id="qbar" style="width:0"></i></div><b id="qn" class="note"></b></div>
+ <div class="ovb"><div class="inner" id="ex"></div></div>
+ <div class="ovf" id="foot"><div class="inner"><div class="fb" id="fb"></div><button class="btn" id="go">בדוק</button></div></div>
+</section>
+
+<section class="ov" id="sheet" aria-modal="true" role="dialog">
+ <div class="ovh"><button class="x" data-close aria-label="סגור">×</button><b id="shT" style="font-size:20px"></b></div>
+ <div class="ovb"><div class="inner" id="shB"></div></div>
+</section>
+
+<section class="ov" id="dlg" aria-modal="true" role="dialog">
+ <div class="ovh"><button class="x" data-close aria-label="סגור">×</button><b id="dgT" style="flex:1;font-size:18px"></b><button class="chip" id="dgH" aria-pressed="false">מצב אתגר</button></div>
+ <div class="ovb" id="dgB"><div class="inner" id="dgL"></div></div>
+ <div class="ovf"><div class="inner" style="flex-direction:column;align-items:stretch;gap:12px"><div id="dgO" class="dopts"></div><div class="dmic"><button class="mic" id="dgM" aria-label="לחץ ודבר"></button><div class="note" id="dgN"></div></div></div></div>
+</section>
+
+<style>
+footer{padding:28px max(5vw,16px) 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+<footer><div class="wrap">עובד בכרום בטלפון ובמחשב, בלי חשבון ובלי אינטרנט מיוחד. ההתקדמות נשמרת במכשיר הזה. הקראה וזיהוי קולי משתמשים במנוע הקולי של הדפדפן.</div></footer>
+
+<script>
+{
+const TOP=[
+{id:"air",code:"AIR",he:"שדה תעופה",sub:"צ׳ק-אין, שערים, מזוודות",role:"a friendly check-in agent at the airport counter; the traveler is checking in for a flight",
+p:`Where is the check-in counter?|איפה דלפק הצ׳ק-אין?
+I have one bag to check in.|יש לי מזוודה אחת לשלוח.
+Can I have a window seat, please?|אפשר מושב ליד החלון, בבקשה?
+What time does boarding start?|באיזו שעה מתחילה העלייה למטוס?
+Which gate is it?|איזה שער זה?
+My flight was delayed.|הטיסה שלי התעכבה.
+I missed my connecting flight.|פספסתי את טיסת ההמשך.
+My suitcase didn't arrive.|המזוודה שלי לא הגיעה.
+I'm here on vacation for two weeks.|אני כאן בחופשה לשבועיים.
+Where can I get a taxi?|איפה אפשר לתפוס מונית?`,
+w:`passport|דרכון
+boarding pass|כרטיס עלייה למטוס
+gate|שער
+delay|עיכוב
+luggage|מטען, מזוודות
+departures|המראות, יציאות
+arrivals|נחיתות, הגעות
+customs|מכס
+seat|מושב
+flight|טיסה`,
+r:{t:"Departures board",x:`LY 315   LONDON     10:40   GATE B7   BOARDING
+W6 2812  BUDAPEST   11:15   GATE C2   DELAYED 12:30
+LH 691   FRANKFURT  11:50   GATE B4   CANCELLED`,
+q:[["לאיזה שער צריך ללכת בטיסה ללונדון?","B7","C2","B4"],["מה קרה לטיסה לבודפשט?","היא התעכבה ל־12:30","היא בוטלה","עולים אליה עכשיו"],["מה המצב של הטיסה לפרנקפורט?","היא בוטלה","היא התעכבה","היא בזמן"]]}},
+{id:"htl",code:"HTL",he:"מלון",sub:"צ׳ק-אין, בקשות, תקלות בחדר",role:"a hotel receptionist; the traveler has just arrived to check in",
+p:`I have a reservation under the name Cohen.|יש לי הזמנה על השם כהן.
+What time is check-out?|באיזו שעה הצ׳ק-אאוט?
+Is breakfast included?|ארוחת בוקר כלולה?
+What's the Wi-Fi password?|מה הסיסמה של ה־Wi-Fi?
+The air conditioning doesn't work.|המזגן לא עובד.
+Could I get an extra towel, please?|אפשר לקבל עוד מגבת, בבקשה?
+Can I leave my bags here until the evening?|אפשר להשאיר פה את התיקים עד הערב?
+Could we have a quieter room?|אפשר לקבל חדר שקט יותר?
+Can you call a taxi for us?|אתם יכולים להזמין לנו מונית?
+We'd like to stay one more night.|נרצה להישאר עוד לילה.`,
+w:`reservation|הזמנה
+key card|כרטיס מפתח
+floor|קומה
+elevator|מעלית
+towel|מגבת
+reception|קבלה (דלפק)
+single room|חדר ליחיד
+double room|חדר זוגי
+available|פנוי
+noisy|רועש`,
+r:{t:"Hotel information",x:`Breakfast is served 7:00–10:30 on the ground floor.
+Check-out is at 11:00.
+Late check-out until 14:00 costs €20.
+The pool is closed on Mondays.`,
+q:[["עד מתי מגישים ארוחת בוקר?","10:30","11:00","7:00"],["כמה עולה צ׳ק-אאוט מאוחר?","20 אירו","זה בחינם","14 אירו"],["מתי הבריכה סגורה?","בימי שני","בימי ראשון","כל ערב"]]}},
+{id:"eat",code:"EAT",he:"מסעדה",sub:"להזמין, לשאול, לשלם",role:"a friendly waiter in a small local restaurant",
+p:`A table for two, please.|שולחן לשניים, בבקשה.
+Can I see the menu, please?|אפשר לראות את התפריט, בבקשה?
+What do you recommend?|מה אתה ממליץ?
+I'll have the chicken, please.|אני אקח את העוף, בבקשה.
+Is it spicy?|זה חריף?
+I'm allergic to nuts.|אני אלרגי לאגוזים.
+Can I have some water, please?|אפשר קצת מים, בבקשה?
+Could we have the bill, please?|אפשר את החשבון, בבקשה?
+Can I pay by card?|אפשר לשלם בכרטיס?
+It was delicious, thank you!|היה טעים מאוד, תודה!`,
+w:`waiter|מלצר
+menu|תפריט
+bill|חשבון
+tip|טיפ
+dessert|קינוח
+main course|מנה עיקרית
+starter|מנה ראשונה
+vegetarian|צמחוני
+fork|מזלג
+knife|סכין`,
+r:{t:"Menu",x:`STARTERS  Tomato soup €6 · Greek salad €8 (V)
+MAINS  Grilled chicken with fries €15 · Fish of the day €18 · Mushroom pasta €13 (V)
+DESSERTS  Chocolate cake €6
+(V) = vegetarian · Service not included`,
+q:[["מה המנה העיקרית הזולה ביותר?","פסטה פטריות","עוף על הגריל","דג היום"],["מה מסמן (V)?","מנה צמחונית","מנה חריפה","מנה מומלצת"],["האם השירות כלול במחיר?","לא","כן","רק בערב"]]}},
+{id:"shp",code:"SHP",he:"קניות",sub:"מחירים, מידות, הנחות",role:"a shop assistant in a clothes store",
+p:`How much is this?|כמה זה עולה?
+Do you have this in a bigger size?|יש לך את זה במידה גדולה יותר?
+Can I try it on?|אפשר למדוד?
+Where are the fitting rooms?|איפה תאי המדידה?
+I'm just looking, thanks.|אני רק מסתכל, תודה.
+Is there a discount?|יש הנחה?
+That's too expensive.|זה יקר מדי.
+I'll take it.|אני אקח את זה.
+Can I get a bag, please?|אפשר שקית, בבקשה?
+Can I get a tax refund form?|אפשר טופס להחזר מס?`,
+w:`price|מחיר
+cash|מזומן
+change|עודף
+size|מידה
+sale|מבצע, סייל
+cheap|זול
+expensive|יקר
+receipt|קבלה
+open|פתוח
+closed|סגור`,
+r:{t:"Shop window",x:`SALE! 30% OFF all jackets
+Buy 2 T-shirts, get 1 free
+Open Mon–Sat 9:00–20:00 · Sunday closed
+No refunds on sale items`,
+q:[["כמה הנחה יש על מעילים?","30%","20%","50%"],["באיזה יום החנות סגורה?","ביום ראשון","בשבת","ביום שני"],["מה פירוש No refunds on sale items?","אין החזר כספי על פריטים במבצע","אין מבצעים היום","מקבלים החזר מלא"]]}},
+{id:"bus",code:"BUS",he:"תחבורה",sub:"כרטיסים, רכבות, מוניות",role:"a ticket office clerk at a train station",
+p:`Where is the nearest metro station?|איפה תחנת המטרו הקרובה?
+A ticket to the city center, please.|כרטיס למרכז העיר, בבקשה.
+How much is a day pass?|כמה עולה כרטיס יומי?
+Does this bus go to the old town?|האוטובוס הזה נוסע לעיר העתיקה?
+Which platform does the train leave from?|מאיזה רציף יוצאת הרכבת?
+Do I need to change trains?|אני צריך להחליף רכבת?
+Please tell me when to get off.|תגיד לי בבקשה מתי לרדת.
+Take me to this address, please.|קח אותי לכתובת הזאת, בבקשה.
+How long does it take?|כמה זמן זה לוקח?
+I'd like to rent a car for three days.|אני רוצה לשכור רכב לשלושה ימים.`,
+w:`ticket|כרטיס
+platform|רציף
+stop|תחנה
+return ticket|כרטיס הלוך ושוב
+one-way|כיוון אחד
+schedule|לוח זמנים
+driver|נהג
+fare|מחיר נסיעה
+car rental|השכרת רכב
+traffic|תנועה, פקקים`,
+r:{t:"Ticket machine",x:`Single ticket €2.40 (valid 90 minutes)
+Day pass €8.80
+Children under 6 travel free
+Validate your ticket before boarding.
+Fine without a valid ticket: €60`,
+q:[["כמה זמן כרטיס בודד תקף?","90 דקות","יום שלם","60 דקות"],["מה צריך לעשות לפני שעולים?","לתקף את הכרטיס","לקנות כרטיס יומי","להראות דרכון"],["מה הקנס על נסיעה בלי כרטיס?","60 אירו","8.80 אירו","2.40 אירו"]]}},
+{id:"map",code:"MAP",he:"התמצאות",sub:"לשאול דרך ולהבין תשובה",role:"a friendly local person on the street; the traveler asks you for directions",
+p:`Excuse me, how do I get to the museum?|סליחה, איך מגיעים למוזיאון?
+Is it far from here?|זה רחוק מכאן?
+Can I walk there?|אפשר ללכת לשם ברגל?
+Go straight and turn left.|תמשיך ישר ותפנה שמאלה.
+It's on the right, next to the bank.|זה בצד ימין, ליד הבנק.
+Could you show me on the map?|תוכל להראות לי על המפה?
+I think I'm lost.|אני חושב שהלכתי לאיבוד.
+Is there a pharmacy near here?|יש בית מרקחת קרוב?
+Where is the restroom?|איפה השירותים?
+Could you say that again more slowly?|תוכל לחזור על זה לאט יותר?`,
+w:`left|שמאלה
+right|ימינה
+straight|ישר
+corner|פינה
+traffic lights|רמזור
+across from|ממול
+behind|מאחורי
+near|קרוב
+far|רחוק
+map|מפה`,
+r:{t:"Directions",x:`Walk straight for two blocks.
+At the traffic lights, turn right.
+The museum is on your left, across from the park.
+It takes about ten minutes.`,
+q:[["מה עושים ברמזור?","פונים ימינה","פונים שמאלה","ממשיכים ישר"],["איפה נמצא המוזיאון?","משמאל, מול הפארק","מימין, ליד הבנק","בתוך הפארק"],["כמה זמן לוקחת ההליכה?","בערך עשר דקות","שתי דקות","חצי שעה"]]}},
+{id:"hik",code:"HIK",he:"טבע וטיולים",sub:"מסלולים, מזג אוויר, נופים",role:"a park ranger at the start of a hiking trail in a nature reserve",
+p:`Is this trail difficult?|המסלול הזה קשה?
+How long is the hike to the waterfall?|כמה זמן ההליכה עד המפל?
+Is the trail open today?|המסלול פתוח היום?
+Where does the trail start?|איפה מתחיל המסלול?
+What will the weather be like tomorrow?|איך יהיה מזג האוויר מחר?
+Can we swim in the lake?|אפשר לשחות באגם?
+Is there a place to park?|יש פה מקום לחנות?
+Do we need a guide?|אנחנו צריכים מדריך?
+What time does the cable car close?|באיזו שעה הרכבל נסגר?
+What a beautiful view!|איזה נוף יפה!`,
+w:`trail|מסלול
+waterfall|מפל
+lake|אגם
+mountain|הר
+valley|עמק
+view|נוף
+peak|פסגה
+cable car|רכבל
+forest|יער
+entrance fee|דמי כניסה`,
+r:{t:"Trail sign",x:`Blue Trail · Waterfall Loop
+6.5 km · about 3 hours · Moderate
+Stay on the marked path. Do not feed the animals.
+Last entry 16:00 · Closed in heavy rain`,
+q:[["כמה זמן לוקח המסלול?","בערך 3 שעות","בערך שעה","6.5 שעות"],["עד מתי אפשר להיכנס למסלול?","עד 16:00","עד 18:00","כל היום"],["מתי המסלול סגור?","בגשם חזק","בימי שני","בחורף"]]}},
+{id:"sos",code:"SOS",he:"חירום ובריאות",sub:"רופא, בית מרקחת, משטרה",role:"a kind pharmacist; the traveler does not feel well",
+p:`I need help, please.|אני צריך עזרה, בבקשה.
+Please call an ambulance.|בבקשה תזמין אמבולנס.
+I need a doctor.|אני צריך רופא.
+My friend is hurt.|החבר שלי נפגע.
+I lost my passport.|איבדתי את הדרכון.
+My wallet was stolen.|הארנק שלי נגנב.
+Where is the nearest hospital?|איפה בית החולים הקרוב?
+I have a headache.|יש לי כאב ראש.
+Do you have something for a stomachache?|יש לך משהו לכאב בטן?
+Where is the Israeli embassy?|איפה השגרירות הישראלית?`,
+w:`help|עזרה
+police|משטרה
+hospital|בית חולים
+pharmacy|בית מרקחת
+pain|כאב
+fever|חום
+medicine|תרופה
+insurance|ביטוח
+embassy|שגרירות
+emergency|מצב חירום`,
+r:{t:"Pharmacy door",x:`Night pharmacy · Open 24 hours
+For emergencies call 112
+Some medicines need a prescription from a doctor.`,
+q:[["מתי בית המרקחת פתוח?","24 שעות ביממה","רק בלילה","עד חצות"],["לאיזה מספר מתקשרים בחירום?","112","24","911"],["מה צריך בשביל חלק מהתרופות?","מרשם מרופא","דרכון","ביטוח"]]}},
+{id:"res",code:"HELP",he:"משפטי הצלה",sub:"",res:1,
+p:`Sorry, I don't understand.|סליחה, אני לא מבין.
+Can you speak slower, please?|אתה יכול לדבר לאט יותר, בבקשה?
+Can you repeat that, please?|תוכל לחזור על זה, בבקשה?
+How do you say this in English?|איך אומרים את זה באנגלית?
+What does this mean?|מה זה אומר?
+Can you write it down, please?|תוכל לכתוב את זה, בבקשה?
+Do you speak Hebrew?|אתה מדבר עברית?
+I'm from Israel.|אני מישראל.
+Just a moment, please.|רק רגע, בבקשה.
+Thank you so much for your help!|תודה רבה על העזרה!`,w:""}
+];
+const sp=s=>s?s.trim().split("\n").map(l=>l.split("|")):[];
+TOP.forEach(t=>{t.P=sp(t.p);t.W=sp(t.w)});
+const T=TOP.filter(t=>!t.res),RES=TOP.find(t=>t.res);
+const cards=t=>[...t.P.map((x,i)=>({id:t.id+"p"+i,en:x[0],he:x[1],t})),...t.W.map((x,i)=>({id:t.id+"w"+i,en:x[0],he:x[1],t,w:1}))];
+const ALL=TOP.flatMap(cards);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const D=(o=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);return Math.round(d.getTime()/864e5)};
+const INT=[0,1,2,4,8,16,32],GOAL=60;
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+const SLOW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>';
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>';
+
+/* ---------- progress ---------- */
+const LS="eng-trip-v1";
+let P={c:{},xp:0,st:0,last:0,days:{},t:0};
+try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.c)P=Object.assign(P,s)}catch(e){}
+function save(){P.t=Date.now();try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}}
+function addXP(n){const d=D();if(P.last!==d){P.st=P.last===d-1?P.st+1:1;P.last=d}P.xp+=n;P.days[d]=(P.days[d]||0)+n;const k=Object.keys(P.days);if(k.length>40)k.sort().slice(0,k.length-40).forEach(x=>delete P.days[x]);save()}
+function grade(c,ok,hard){const d=D(),cur=P.c[c.id];let b=cur?cur[0]:0;if(ok){b=Math.min(6,Math.max(1,b+(hard?0:1)));P.c[c.id]=[b,d+INT[b]]}else P.c[c.id]=[1,d+1];save()}
+const mast=t=>{const cs=cards(t);return Math.round(cs.reduce((s,c)=>s+Math.min(4,(P.c[c.id]||[0])[0]),0)/(cs.length*4)*100)};
+function dayTopic(){const d=D();for(let i=0;i<T.length;i++){const t=T[(d+i)%T.length];if(mast(t)<70)return t}return T[d%T.length]}
+
+/* ---------- audio ---------- */
+let voice=null;const pickV=()=>{try{const v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));voice=v.find(v=>/US/i.test(v.lang)&&/google|samantha|natural/i.test(v.name))||v.find(v=>/US/i.test(v.lang))||v[0]||null}catch(e){}};
+if("speechSynthesis" in window){pickV();speechSynthesis.onvoiceschanged=pickV}
+function say(x,slow){try{if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang="en-US";u.rate=slow?.7:[.8,.95,1.05][LV()];if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let dBuf="",dLive="",dCb=null,rec=null;
+const DI=SR?{start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+ rec.onresult=e=>{let f="",l="";for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)f+=" "+r[0].transcript;else l+=" "+r[0].transcript}dBuf=f;dLive=l;dCb&&dCb.p((f+" "+l).trim())};
+ rec.onerror=ev=>{dCb&&dCb.e({code:ev.error==="not-allowed"||ev.error==="service-not-allowed"?"not_granted":ev.error})};
+ rec.onend=()=>{rec=null;dCb&&dCb.s("idle")};rec.start();res()}catch(err){rej(err)}})},
+ stop(){try{rec&&rec.stop()}catch(e){}}}:null;
+function micStart(cb){dBuf="";dLive="";dCb=cb;DI.start().catch(e=>cb.e(e))}
+function micStop(){DI&&DI.stop()}
+/* ---------- text checks ---------- */
+const CON={"i'm":"i am","it's":"it is","what's":"what is","don't":"do not","didn't":"did not","doesn't":"does not","i'll":"i will","we'd":"we would","i'd":"i would","that's":"that is","can't":"cannot","where's":"where is"};
+const norm=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean).map(w=>CON[w]||w).join(" ");
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const sim=(a,b)=>{a=norm(a);b=norm(b);return 1-lev(a,b)/Math.max(a.length,b.length,1)};
+function cover(heard,target){const h=norm(heard).split(" "),t=norm(target).split(" ");let k=0;t.forEach(w=>{const i=h.findIndex(x=>x===w||(w.length>3&&lev(x,w)<=1));if(i>-1){k++;h.splice(i,1)}});return k/t.length}
+
+/* ---------- home ---------- */
+const LV=()=>P.lv==null?1:P.lv;
+const LVD=["מילים ומשפטים קצרים, הקראה איטית, תמיד רואים את האנגלית","משפטים יומיומיים, כל ארבעת הכישורים","משפטים ארוכים, הקראה מהירה, הכתבה ושיחות בלי רמזים"];
+function home(){
+ const L=LV();document.querySelectorAll("[data-lv]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.lv===L));$("#lvd").textContent=LVD[L]+" · נשמר במכשיר הזה";$("#pdur").textContent=["כ־8 דק׳","כ־10 דק׳","כ־15 דק׳"][L];$("#pcount").textContent=["12","14","19"][L];
+ const t=dayTopic(),d=D(),today=P.days[d]||0;
+ $("#pdate").textContent=new Date().toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"});
+ $("#pcode").firstChild.nodeValue=t.code;$("#pto").textContent=t.he;$("#pdest").textContent=t.he;
+ $("#pxp").textContent=today;$("#pbar").style.width=Math.min(100,today/GOAL*100)+"%";
+ $("#goDaily").textContent=today>=GOAL?"עוד טיסה? אימון נוסף":today?"המשך את האימון":"עלייה למטוס: התחל אימון";
+ $("#streak").innerHTML=(P.last>=d-1?P.st:0)+"<small>ימים</small>";
+ $("#learned").innerHTML=Object.values(P.c).filter(x=>x[0]>=3).length+"<small>מתוך "+ALL.length+"</small>";
+ const nm=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"];
+ $("#week").innerHTML=[6,5,4,3,2,1,0].map(o=>{const x=P.days[d-o]||0,dt=new Date();dt.setDate(dt.getDate()-o);return`<div><i class="${x>=GOAL?"full":x?"on":""}"></i>${o?nm[dt.getDay()]:"היום"}</div>`}).join("");
+ $("#gates").innerHTML=T.map((g,i)=>{const m=mast(g);return`<button class="gate${g===t?" today":""}" data-topic="${g.id}"><div class="gh"><span class="gc">${g.code}</span><span class="gn">${g===t?"יעד היום":"שער "+(i+1)}</span></div><h3>${esc(g.he)}</h3><p>${esc(g.sub)}</p><div class="gm"><div class="bar"><i style="width:${m}%"></i></div>${m}%</div></button>`}).join("");
+ $("#rescue").innerHTML=RES.P.map(x=>`<div class="row"><button class="ico" data-say="${esc(x[0])}" aria-label="השמע">${SPK}</button><div class="tx"><b class="en">${esc(x[0])}</b><span>${esc(x[1])}</span></div></div>`).join("");
+}
+/* ---------- overlays ---------- */
+function open(id){document.querySelectorAll(".ov.open").forEach(o=>o.classList.remove("open"));$("#"+id).classList.add("open");document.body.style.overflow="hidden"}
+function close(){document.querySelectorAll(".ov.open").forEach(o=>o.classList.remove("open"));document.body.style.overflow="";if(dCb){dCb=null;micStop()}dOn=false;home()}
+function sheet(id){const t=TOP.find(x=>x.id===id);$("#shT").textContent=t.code+" · "+t.he;
+ const row=x=>`<div class="row"><button class="ico" data-say="${esc(x[0])}" aria-label="השמע">${SPK}</button><div class="tx"><b class="en">${esc(x[0])}</b><span>${esc(x[1])}</span></div></div>`;
+ $("#shB").innerHTML=`<div class="tabs"><button class="btn" data-start="${t.id}">אימון בשער הזה</button>${DLG[t.id]?`<button class="btn ghost" data-dlg="${t.id}">שיחה מוכנה</button>`:""}</div>
+ <h3>משפטים</h3><div class="plist">${t.P.map(row).join("")}</div>${t.W.length?`<h3>מילים</h3><div class="plist">${t.W.map(row).join("")}</div>`:""}
+ ${t.r?`<h3>שלט לדוגמה</h3><div class="sign en"><b>${esc(t.r.t)}</b>${esc(t.r.x)}</div>`:""}`;open("sheet")}
+
+/* ---------- practice ---------- */
+let Q=[],qi=0,ex=null,done=false,check=null,xpS=0,okS=0,curT=null,reAdded=new Set();
+function build(tid){
+ const L=LV(),t=tid?TOP.find(x=>x.id===tid):dayTopic(),cs=cards(t),d=D();
+ const due=shuf((tid?cs:ALL).filter(c=>P.c[c.id]&&P.c[c.id][1]<=d)).slice(0,[4,5,6][L]);
+ const fresh=cs.filter(c=>!P.c[c.id]);
+ const nw=(L===0?[...shuf(fresh.filter(c=>c.w)),...shuf(fresh.filter(c=>!c.w))]:shuf(fresh)).slice(0,L===0?4:Math.max(2,6-due.length));
+ const byLen=cs.filter(c=>!c.w).sort((a,b)=>a.en.length-b.en.length);
+ const ph=shuf(L===0?byLen.slice(0,6):L===2?byLen.slice(3):byLen),pk=i=>ph[i%ph.length];
+ const ws=shuf(cs.filter(c=>c.w)),wk=i=>ws.length?ws[i%ws.length]:pk(i+7),short=byLen[0];
+ const rq=t.r?shuf([0,1,2]):[];
+ const q=nw.map(c=>({k:"flash",c,nw:1})),R=i=>{if(rq[i]!=null)q.push({k:"read",t,i:rq[i]})};
+ if(L===0){q.push({k:"listen",c:wk(0)},{k:"listen",c:pk(0)},{k:"build",c:pk(1)});R(0);q.push({k:"speak",c:wk(1)},{k:"speak",c:pk(2)},{k:"build",c:pk(3)},{k:"write",c:wk(2)},{k:"write",c:wk(3)})}
+ else if(L===1){q.push({k:"listen",c:pk(0)},{k:"build",c:pk(1)});R(0);q.push({k:"speak",c:pk(2)},{k:"listen",c:pk(3)},{k:"build",c:pk(4)});R(1);q.push({k:"speak",c:pk(5)},{k:"write",c:wk(0)},{k:"write",c:short})}
+ else{q.push({k:"listen",c:pk(0)},{k:"dict",c:pk(1)},{k:"build",c:pk(2),x:1});R(0);q.push({k:"speak",c:pk(3)},{k:"listen",c:pk(4)});R(1);q.push({k:"speak",c:pk(5)},{k:"dict",c:pk(6)},{k:"build",c:pk(7),x:1},{k:"write",c:pk(8)});R(2);q.push({k:"write",c:pk(9)})}
+ q.push(...due.map(c=>({k:"flash",c})));
+ return{t,q};
+}
+function start(tid){const b=build(tid);curT=b.t;Q=b.q;qi=0;xpS=0;okS=0;reAdded=new Set();open("prac");show()}
+const kinds={flash:"כרטיסייה",listen:"להבין · מה שמעת?",build:"לכתוב · סדר את המשפט",read:"לקרוא",speak:"לדבר · אמור בקול",write:"לכתוב · תרגם לאנגלית",dict:"להבין ולכתוב · כתוב מה ששמעת"};
+function foot(mode,txt){const f=$("#foot"),g=$("#go");f.className="ovf"+(mode==="ok"?" ok":mode==="bad"?" bad":"");f.style.display=mode==="none"?"none":"";$("#fb").innerHTML=txt||"";
+ if(mode==="ok"||mode==="bad"||mode==="next"){g.textContent=qi>=Q.length-1?"סיום":"המשך";g.disabled=false}else{g.textContent="בדוק";g.disabled=mode!=="ready"}}
+function show(){ex=Q[qi];done=false;check=null;$("#qbar").style.width=qi/Q.length*100+"%";$("#qn").textContent=(qi+1)+"/"+Q.length;
+ const E=$("#ex"),c=ex.c;let h=`<div class="kind">${ex.nw?"חדש · למד":ex.k==="flash"?"חזרה · זוכר?":kinds[ex.k]}</div>`;
+ const playBig=x=>`<div class="sayrow"><button class="play" data-say="${esc(x)}" aria-label="השמע">${SPK}</button><button class="play sm" data-say="${esc(x)}" data-slow aria-label="השמע לאט">${SLOW}</button></div>`;
+ if(ex.k==="flash"){
+  if(ex.nw){if(!P.c[c.id]){P.c[c.id]=[1,D()+1];save()}E.innerHTML=h+`<div class="prompt">${esc(c.he)}</div><div class="sayrow"><button class="play sm" data-say="${esc(c.en)}">${SPK}</button><div class="say en">${esc(c.en)}</div></div><p class="note">שמע, אמור בקול פעם אחת, ולחץ ״הבנתי״.</p>`;foot("next","");$("#go").textContent="הבנתי";check=null;done=true;say(c.en);return}
+  E.innerHTML=h+`<div class="prompt">${esc(c.he)}</div><p class="note">נסה להגיד את זה באנגלית בראש, ואז חשוף.</p><div id="rv"><button class="btn ghost" id="reveal" style="width:100%">הצג תשובה</button></div>`;
+  foot("none");$("#reveal").onclick=()=>{$("#rv").innerHTML=`<div class="sayrow"><button class="play sm" data-say="${esc(c.en)}">${SPK}</button><div class="say en">${esc(c.en)}</div></div><div class="rate"><button class="btn ghost" data-r="0">לא ידעתי</button><button class="btn ghost" data-r="1">קשה</button><button class="btn" data-r="2" style="background:var(--ok)">ידעתי</button></div>`;say(c.en);
+   $("#rv").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const r=+b.dataset.r;grade(c,r>0,r===1);if(r>0){okS++;xpS+=5;addXP(5)}else if(!reAdded.has(c.id)){reAdded.add(c.id);Q.push({k:"flash",c})}next()})};return}
+ if(ex.k==="listen"){
+  const pool=shuf(cards(c.t).filter(x=>!x.w===!c.w&&x.id!==c.id)).slice(0,3),opts=shuf([c,...pool]);
+  E.innerHTML=h+playBig(c.en)+`<div class="opts">${opts.map(o=>`<button class="opt" data-o="${o.id===c.id?1:0}">${esc(o.he)}</button>`).join("")}</div><div id="rv"></div>`;
+  foot("wait","בחר את המשמעות הנכונה");setTimeout(()=>say(c.en),250);
+  E.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const ok=b.dataset.o==="1";E.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.o==="1")x.classList.add("ok")});if(!ok)b.classList.add("bad");$("#rv").innerHTML=`<div class="say en">${esc(c.en)}</div>`;result(ok,c,ok?"":"שמע שוב ונסה לזהות את המילים")});return}
+ if(ex.k==="read"){
+  const q=ex.t.r.q[ex.i],opts=shuf([1,2,3]);
+  E.innerHTML=h+`<div class="sign en"><b>${esc(ex.t.r.t)}</b>${esc(ex.t.r.x)}</div><div class="prompt" style="font-size:22px">${esc(q[0])}</div><div class="opts">${opts.map(i=>`<button class="opt" data-o="${i===1?1:0}">${esc(q[i])}</button>`).join("")}</div>`;
+  foot("wait","קרא את השלט ובחר תשובה");
+  E.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const ok=b.dataset.o==="1";E.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.dataset.o==="1")x.classList.add("ok")});if(!ok)b.classList.add("bad");result(ok,null,ok?"":"התשובה הנכונה מסומנת בירוק")});return}
+ if(ex.k==="build"){
+  const W0=c.en.replace(/[.,?!]/g,"").split(" "),n0=W0.length,extra=ex.x?shuf(cards(c.t).filter(x=>!x.w&&x.id!==c.id).flatMap(x=>x.en.replace(/[.,?!]/g,"").split(" ")).filter(w=>!W0.some(v=>v.toLowerCase()===w.toLowerCase()))).filter((w,i,a)=>a.indexOf(w)===i).slice(0,2):[],words=[...W0,...extra],order=shuf(words.map((w,i)=>i));let picked=[];
+  E.innerHTML=h+`<div class="prompt">${esc(c.he)}</div><div class="line" id="ln"></div><div class="bank" id="bk">${order.map(i=>`<button class="tile" data-i="${i}">${esc(words[i])}</button>`).join("")}</div>`;
+  const draw=()=>{$("#ln").innerHTML=picked.map((i,k)=>`<button class="tile" data-k="${k}">${esc(words[i])}</button>`).join("");$("#bk").querySelectorAll(".tile").forEach(t=>t.classList.toggle("used",picked.includes(+t.dataset.i)));foot(picked.length===n0?"ready":"wait",extra.length?"לחץ על המילים לפי הסדר. יש שתי מילים מיותרות":"לחץ על המילים לפי הסדר");
+   $("#ln").querySelectorAll(".tile").forEach(t=>t.onclick=()=>{if(done)return;picked.splice(+t.dataset.k,1);draw()})};
+  $("#bk").querySelectorAll(".tile").forEach(t=>t.onclick=()=>{if(done)return;const i=+t.dataset.i;if(!picked.includes(i)&&picked.length<n0){picked.push(i);draw()}});draw();
+  check=()=>{const ok=norm(picked.map(i=>words[i]).join(" "))===norm(c.en);say(c.en);result(ok,c,ok?"":`<span class="en">${esc(c.en)}</span>`)};return}
+ if(ex.k==="speak"){
+  E.innerHTML=h+`<div class="prompt">${esc(c.he)}</div><div class="sayrow"><button class="play sm" data-say="${esc(c.en)}">${SPK}</button><div class="say en">${esc(c.en)}</div></div>`+
+  (DI?`<button class="mic" id="mic" aria-label="לחץ ודבר">${MIC}</button><div class="heard en" id="hd">…</div><p class="note" id="mn" style="text-align:center">לחץ על המיקרופון ואמור את המשפט</p>`:
+  `<p class="note">זיהוי קולי לא נתמך בדפדפן הזה (עובד בכרום). הקשב, אמור את המשפט בקול, ודרג את עצמך.</p><div class="rate" style="grid-template-columns:1fr 1fr"><button class="btn ghost" id="sk">צריך עוד תרגול</button><button class="btn" id="sd" style="background:var(--ok)">אמרתי טוב</button></div>`);
+  foot("next","אפשר גם לדלג");$("#go").textContent="דלג";done=true;
+  if(!DI){$("#sk").onclick=()=>{done=false;result(false,c,"")};$("#sd").onclick=()=>{done=false;result(true,c,"")};return}
+  let on=false,err=false;const m=$("#mic");
+  const ev=()=>{const t=(dBuf+" "+dLive).trim();dCb=null;if(err)return;if(!t){$("#mn").textContent="לא שמעתי כלום. נסה שוב, קרוב יותר לטלפון.";return}$("#hd").textContent=t;const th=[.6,.75,.85][LV()],s=cover(t,c.en);done=false;result(s>=th,c,s>=th?"הבנתי אותך מצוין":s>=.45?"כמעט! נסה שוב לאט ובבירור":"נסה שוב: שמע קודם את ההקראה");};
+  m.onclick=()=>{if(!on){on=true;err=false;m.classList.add("on");$("#hd").textContent="…";$("#mn").textContent="מקשיב… דבר עכשיו";micStart({p:t=>{const el=$("#hd");if(el)el.textContent=t||"…"},s:st=>{if(st==="idle"&&on){on=false;m.classList.remove("on");ev()}},e:e=>{err=true;on=false;m.classList.remove("on");$("#mn").textContent=e&&e.code==="not_granted"?"אין הרשאה למיקרופון. אשר אותה בהגדרות הדפדפן, או דלג.":"המיקרופון לא נפתח. נסה שוב."}})}else micStop()};return}
+ if(ex.k==="dict"){
+  E.innerHTML=h+playBig(c.en)+`<input class="inp" id="wi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear"><p class="note">אפשר לשמוע כמה פעמים שצריך.</p>`;
+  const wi=$("#wi");wi.oninput=()=>foot(wi.value.trim()?"ready":"wait","");wi.onkeydown=e=>{if(e.key==="Enter"&&wi.value.trim()&&!done)check()};foot("wait","");setTimeout(()=>say(c.en),250);
+  check=()=>{const s=sim(wi.value,c.en);wi.disabled=true;result(s>=.9,c,`<span class="en">${esc(c.en)}</span> · ${esc(c.he)}`)};return}
+ if(ex.k==="write"){
+  E.innerHTML=h+`<div class="prompt">${esc(c.he)}</div><input class="inp" id="wi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type in English"><div id="ai"></div>`;
+  const wi=$("#wi");wi.oninput=()=>foot(wi.value.trim()?"ready":"wait","");wi.onkeydown=e=>{if(e.key==="Enter"&&wi.value.trim()&&!done)check()};foot("wait","");setTimeout(()=>wi.focus(),50);
+  check=()=>{const a=wi.value.trim(),s=sim(a,c.en);wi.disabled=true;
+   if(s>=.92){result(true,c,s<1?`כמעט מושלם. שים לב לאיות: <span class="en">${esc(c.en)}</span>`:"");say(c.en);return}
+   result(false,c,`התשובה: <span class="en">${esc(c.en)}</span>`)};return}
+}
+function result(ok,c,msg){if(done)return;done=true;if(c)grade(c,ok);const x=ok?10:2;xpS+=x;if(ok)okS++;addXP(x);
+ if(!ok&&c&&!reAdded.has(c.id)&&ex.k!=="speak"){reAdded.add(c.id);Q.push({k:"flash",c})}
+ foot(ok?"ok":"bad",`<b>${ok?["מעולה!","בדיוק!","יפה מאוד!","נכון!"][Math.random()*4|0]:"לא בדיוק"}</b>${msg||""}`)}
+function next(){qi++;if(qi>=Q.length)return finish();show()}
+function finish(){$("#qbar").style.width="100%";$("#qn").textContent="";foot("none");const tot=Q.filter(q=>q.k!=="flash"||!q.nw).length;
+ $("#ex").innerHTML=`<div class="stamp"><div>נחתת!<small>${esc(curT.he)} · ${esc(curT.code)}</small></div></div>
+ <div class="sum"><div><b>${xpS}</b>נקודות</div><div><b>${okS}/${tot}</b>נכונות</div><div><b>${P.last>=D()-1?P.st:0}</b>ימי רצף</div></div>
+ <p class="note" style="text-align:center">מה שהיה לך קשה יחזור מחר בכרטיסיות. ככה זה נכנס לזיכרון.</p>
+ <div class="tabs" style="justify-content:center"><button class="btn" data-start="${curT.id}">עוד סבב</button><button class="btn ghost" data-close>חזרה לשערים</button></div>`}
+$("#go").onclick=()=>{if(done){next()}else if(check)check()};
+
+/* ---------- scripted dialogues ---------- */
+const DLG={
+air:{s:[["Good morning! Where are you flying today?","בוקר טוב! לאן אתה טס היום?","I'm flying to London.","אני טס ללונדון.","To Rome, please.","לרומא, בבקשה."],
+["Can I see your passport, please?","אפשר לראות את הדרכון שלך, בבקשה?","Yes, here you are.","כן, הנה.","Sure, here it is.","בטח, הנה הוא."],
+["Do you have any bags to check in?","יש לך מזוודות לשלוח?","Yes, one suitcase.","כן, מזוודה אחת.","No, only hand luggage.","לא, רק תיק יד."],
+["Would you like a window or an aisle seat?","תרצה מושב ליד החלון או ליד המעבר?","A window seat, please.","ליד החלון, בבקשה.","An aisle seat, please.","ליד המעבר, בבקשה."],
+["Here is your boarding pass. Boarding starts at ten thirty, at gate B7.","הנה כרטיס העלייה. העלייה מתחילה בעשר וחצי, בשער B7.","Thank you! Which way is gate B7?","תודה! לאיזה כיוון שער B7?","Great, thank you very much.","מעולה, תודה רבה."]],
+e:["Go straight and turn left after security. Have a nice flight!","ישר ושמאלה אחרי הבידוק. טיסה נעימה!"]},
+htl:{s:[["Good evening! How can I help you?","ערב טוב! איך אפשר לעזור?","I have a reservation under the name Cohen.","יש לי הזמנה על השם כהן.","Hi, I'd like to check in, please.","היי, אני רוצה לעשות צ׳ק-אין, בבקשה."],
+["Welcome! For how many nights?","ברוך הבא! לכמה לילות?","For three nights.","לשלושה לילות.","Two nights, please.","שני לילות, בבקשה."],
+["Your room is on the fifth floor. Here is your key card.","החדר שלך בקומה החמישית. הנה כרטיס המפתח.","Thank you. Is breakfast included?","תודה. ארוחת בוקר כלולה?","Thanks. What time is breakfast?","תודה. באיזו שעה ארוחת הבוקר?"],
+["Breakfast is from seven to ten thirty, on the ground floor.","ארוחת הבוקר משבע עד עשר וחצי, בקומת הקרקע.","Great. What's the Wi-Fi password?","מעולה. מה הסיסמה של ה־Wi-Fi?","And what time is check-out?","ובאיזו שעה הצ׳ק-אאוט?"],
+["It's all written on this card. Anything else?","הכול כתוב בכרטיס הזה. עוד משהו?","No, that's all. Thank you!","לא, זה הכול. תודה!","Can I leave my bags here tomorrow?","אפשר להשאיר פה את התיקים מחר?"]],
+e:["Of course. Enjoy your stay!","בטח. שהייה נעימה!"]},
+eat:{s:[["Hi! A table for how many?","שלום! שולחן לכמה?","A table for two, please.","שולחן לשניים, בבקשה.","Just one, please.","רק לאחד, בבקשה."],
+["Here's the menu. Something to drink?","הנה התפריט. משהו לשתות?","Some water, please.","קצת מים, בבקשה.","A cola, please.","קולה, בבקשה."],
+["Are you ready to order?","מוכנים להזמין?","What do you recommend?","מה אתה ממליץ?","Yes, I'll have the chicken, please.","כן, אני אקח את העוף, בבקשה."],
+["The fish of the day is very good. Any allergies?","דג היום טוב מאוד. יש אלרגיות?","Yes, I'm allergic to nuts.","כן, אני אלרגי לאגוזים.","No, no allergies.","לא, אין אלרגיות."],
+["No problem. How was everything?","אין בעיה. איך היה הכול?","It was delicious, thank you!","היה טעים מאוד, תודה!","Very good. Could we have the bill, please?","טוב מאוד. אפשר את החשבון, בבקשה?"],
+["Here's the bill. Card or cash?","הנה החשבון. כרטיס או מזומן?","By card, please.","בכרטיס, בבקשה.","Cash, please.","מזומן, בבקשה."]],
+e:["Thank you! Have a nice evening.","תודה! ערב נעים."]},
+shp:{s:[["Hi! Can I help you?","היי! אפשר לעזור?","I'm just looking, thanks.","אני רק מסתכל, תודה.","Yes, how much is this jacket?","כן, כמה עולה המעיל הזה?"],
+["This jacket is eighty euros, but today it's thirty percent off.","המעיל הזה 80 אירו, אבל היום יש 30% הנחה.","Can I try it on?","אפשר למדוד?","Do you have it in a bigger size?","יש לך אותו במידה גדולה יותר?"],
+["Sure. The fitting rooms are over there.","בטח. תאי המדידה שם.","Thanks. It's too small. Do you have a large?","תודה. הוא קטן מדי. יש לך לארג׳?","Thank you. It fits well.","תודה. הוא מתאים טוב."],
+["Here you are. How is it?","הנה. איך זה?","Perfect. I'll take it.","מושלם. אני אקח אותו.","I like it. Can I pay by card?","הוא מוצא חן בעיניי. אפשר לשלם בכרטיס?"],
+["Of course. Do you need a bag?","בטח. צריך שקית?","Yes, please.","כן, בבקשה.","No, thanks.","לא, תודה."]],
+e:["Here's your receipt. Have a great day!","הנה הקבלה. יום נהדר!"]},
+bus:{s:[["Next, please! Where are you going?","הבא בתור! לאן אתה נוסע?","A ticket to the city center, please.","כרטיס למרכז העיר, בבקשה.","Two tickets to the airport, please.","שני כרטיסים לשדה התעופה, בבקשה."],
+["One-way or return?","כיוון אחד או הלוך ושוב?","One-way, please.","כיוון אחד, בבקשה.","Return, please.","הלוך ושוב, בבקשה."],
+["That's twelve euros.","זה 12 אירו.","Can I pay by card?","אפשר לשלם בכרטיס?","Here you are.","הנה."],
+["Thank you. Here's your ticket.","תודה. הנה הכרטיס.","Which platform does the train leave from?","מאיזה רציף יוצאת הרכבת?","What time is the next train?","מתי הרכבת הבאה?"],
+["Platform four, in ten minutes.","רציף 4, בעוד עשר דקות.","Do I need to change trains?","אני צריך להחליף רכבת?","How long does it take?","כמה זמן זה לוקח?"]],
+e:["It's a direct train, about twenty minutes. Have a good trip!","זו רכבת ישירה, בערך עשרים דקות. נסיעה טובה!"]},
+map:{s:[["Hi, are you OK? You look lost.","היי, הכול בסדר? נראה שהלכת לאיבוד.","Yes. How do I get to the museum?","כן. איך מגיעים למוזיאון?","Excuse me, where is the museum?","סליחה, איפה המוזיאון?"],
+["The museum? It's not far.","המוזיאון? זה לא רחוק.","Can I walk there?","אפשר ללכת לשם ברגל?","How long does it take on foot?","כמה זמן זה ברגל?"],
+["Yes, about ten minutes. Go straight and turn right at the traffic lights.","כן, בערך עשר דקות. תמשיך ישר ותפנה ימינה ברמזור.","Sorry, could you say that again more slowly?","סליחה, תוכל לחזור על זה לאט יותר?","Straight, and right at the lights?","ישר, וימינה ברמזור?"],
+["Go straight... turn right at the lights... and the museum is on your left.","ישר... ימינה ברמזור... והמוזיאון משמאלך.","Could you show me on the map?","תוכל להראות לי על המפה?","Got it. Thank you so much!","הבנתי. תודה רבה!"]],
+e:["You're welcome. Enjoy the museum!","בשמחה. תהנה במוזיאון!"]},
+hik:{s:[["Hello! Welcome to the park. Do you need help?","שלום! ברוכים הבאים לפארק. צריך עזרה?","Yes. Is the trail to the waterfall open today?","כן. המסלול למפל פתוח היום?","Hi. Where does the trail start?","היי. איפה מתחיל המסלול?"],
+["The blue trail starts here, and it's open today.","המסלול הכחול מתחיל כאן, והוא פתוח היום.","Is it difficult?","הוא קשה?","How long is the hike?","כמה זמן ההליכה?"],
+["It's about three hours, and it's not too difficult.","בערך שלוש שעות, והוא לא קשה מדי.","Can we swim in the lake?","אפשר לשחות באגם?","Do we need a guide?","אנחנו צריכים מדריך?"],
+["No. Just stay on the marked path. The entrance fee is five euros.","לא. רק תישארו על השביל המסומן. דמי הכניסה חמישה אירו.","Here you are. What time does the park close?","הנה. באיזו שעה הפארק נסגר?","OK. Can I pay by card?","בסדר. אפשר לשלם בכרטיס?"]],
+e:["Sure. Last entry is at four, and we close at six. Enjoy the hike!","בטח. כניסה אחרונה בארבע, ואנחנו נסגרים בשש. תהנו מהמסלול!"]},
+sos:{s:[["Hello, how can I help you?","שלום, איך אפשר לעזור?","I have a headache.","יש לי כאב ראש.","I don't feel well. I have a stomachache.","אני לא מרגיש טוב. יש לי כאב בטן."],
+["I'm sorry. Since when?","צר לי. ממתי?","Since this morning.","מהבוקר.","Since yesterday.","מאתמול."],
+["Do you have a fever?","יש לך חום?","No, I don't.","לא, אין לי.","Yes, a little.","כן, קצת."],
+["OK. Take this medicine two times a day, after food.","בסדר. קח את התרופה הזו פעמיים ביום, אחרי האוכל.","Sorry, can you repeat that, please?","סליחה, תוכל לחזור על זה, בבקשה?","Two times a day. How much is it?","פעמיים ביום. כמה זה עולה?"],
+["Two times a day, after food. It's eight euros.","פעמיים ביום, אחרי האוכל. זה 8 אירו.","Thank you. Can I pay by card?","תודה. אפשר לשלם בכרטיס?","Here you are. Thank you!","הנה. תודה!"]],
+e:["If you don't feel better tomorrow, please see a doctor. Feel better!","אם לא תרגיש טוב יותר מחר, לך בבקשה לרופא. רפואה שלמה!"]}};
+let dg=null,di=0,dOn=false,dErr=false,hardM=false;
+let hardPref=null;try{const v=localStorage.getItem("eng-trip-hard");if(v!=null)hardPref=v==="1"}catch(e){}
+const hardNow=()=>LV()===0?false:hardPref==null?LV()===2:hardPref;
+function dlg(id){dg={t:TOP.find(x=>x.id===id),d:DLG[id]};di=0;hardM=hardNow();$("#dgH").hidden=LV()===0;$("#dgT").textContent="שיחה: "+dg.t.he;$("#dgL").innerHTML="";$("#dgH").setAttribute("aria-pressed",hardM);open("dlg");step()}
+function bubble(me,en,he){const w=document.createElement("div");w.className="cm"+(me?" me":"");const b=document.createElement("div");b.className="bub en"+(me?" me":"");b.textContent=en;w.appendChild(b);
+ if(!me){const tl=document.createElement("div");tl.className="tools";tl.innerHTML="<button>השמע</button><button>לאט</button><button>תרגום</button>";const[s1,s2,t]=tl.children;s1.onclick=()=>say(en);s2.onclick=()=>say(en,1);t.onclick=()=>{let sm=b.querySelector("small");if(sm)return sm.remove();sm=document.createElement("small");sm.textContent=he;b.appendChild(sm)};w.appendChild(tl)}
+ $("#dgL").appendChild(w);const B=$("#dgB");setTimeout(()=>B.scrollTop=B.scrollHeight,30)}
+function step(){const s=dg.d.s[di];
+ if(!s){const e=dg.d.e;bubble(false,e[0],e[1]);setTimeout(()=>say(e[0]),200);$("#dgO").innerHTML=`<div class="dend"><b>כל הכבוד! סיימת את השיחה.</b><div class="tabs" style="justify-content:center"><button class="btn" id="dgAgain">עוד פעם</button><button class="btn ghost" data-close>חזרה</button></div></div>`;$("#dgAgain").onclick=()=>dlg(dg.t.id);$("#dgM").hidden=true;$("#dgN").textContent="";addXP(10);return}
+ bubble(false,s[0],s[1]);setTimeout(()=>say(s[0]),200);dg.opts=[[s[2],s[3]],[s[4],s[5]]];opts()}
+function opts(){if(!dg.d.s[di])return;const o=dg.opts;
+ $("#dgO").innerHTML=`<div class="note">${hardM?"מה תענה? הנה מה אפשר להגיד, אמור את זה באנגלית:":"מה תענה? אמור אחת התשובות בקול, או משהו דומה:"}</div>`+o.map((x,i)=>`<div class="dopt">${hardM?"":`<button class="ico" data-say="${esc(x[0])}" aria-label="השמע">${SPK}</button>`}<button class="dtx" data-pick="${i}">${hardM?"":`<b class="en">${esc(x[0])}</b>`}<span>${esc(x[1])}</span></button></div>`).join("");
+ $("#dgO").querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{if(hardM&&!b.dataset.shown){b.dataset.shown=1;b.insertAdjacentHTML("afterbegin",`<b class="en">${esc(o[+b.dataset.pick][0])}</b>`);say(o[+b.dataset.pick][0]);return}answer(o[+b.dataset.pick][0],false)});
+ $("#dgM").hidden=!DI;$("#dgN").textContent=DI?"לחץ על המיקרופון ותענה בקול. לחיצה על תשובה בוחרת אותה בלי לדבר.":"זיהוי קולי לא נתמך כאן. אמור את התשובה בקול ולחץ עליה."}
+function answer(t,voice){if(!dg.d.s[di])return;bubble(true,t);addXP(voice?10:3);di++;$("#dgO").innerHTML="";$("#dgN").textContent=voice?"מעולה, הבנתי אותך!":"";setTimeout(step,800)}
+$("#dgM").innerHTML=MIC;
+$("#dgM").onclick=()=>{const m=$("#dgM");if(!dOn){dOn=true;dErr=false;m.classList.add("on");$("#dgN").textContent="מקשיב… דבר עכשיו";
+ micStart({p:t=>{$("#dgN").textContent=t||"…"},s:st=>{if(st==="idle"&&dOn){dOn=false;m.classList.remove("on");evD()}},e:e=>{dErr=true;dOn=false;m.classList.remove("on");$("#dgN").textContent=e&&e.code==="not_granted"?"אין הרשאה למיקרופון. אשר אותה בהגדרות הדפדפן, או לחץ על תשובה.":"המיקרופון לא נפתח. נסה שוב."}})}else micStop()};
+function evD(){const t=(dBuf+" "+dLive).trim();dCb=null;if(dErr||!dg.d.s[di])return;if(!t){$("#dgN").textContent="לא שמעתי. נסה שוב, קרוב יותר לטלפון.";return}
+ let best=0;dg.opts.forEach(o=>best=Math.max(best,cover(t,o[0])));if(best>=.6)answer(t,true);else $("#dgN").textContent="שמעתי: “"+t+"”. לא בדיוק. נסה שוב, או שמע את התשובה ונסה לחקות."}
+$("#dgH").onclick=()=>{hardM=!hardM;$("#dgH").setAttribute("aria-pressed",hardM);hardPref=hardM;try{localStorage.setItem("eng-trip-hard",hardM?"1":"0")}catch(e){}opts()};
+$("#dscen").innerHTML=T.map(g=>`<button class="chip" data-dlg="${g.id}">${esc(g.he)}</button>`).join("");
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{const el=e.target.closest("[data-say],[data-topic],[data-start],[data-dlg],[data-close]");if(!el)return;
+ if(el.dataset.say!=null)say(el.dataset.say,el.hasAttribute("data-slow"));
+ else if(el.dataset.topic)sheet(el.dataset.topic);
+ else if(el.dataset.start)start(el.dataset.start);
+ else if(el.dataset.dlg)dlg(el.dataset.dlg);
+ else if(el.hasAttribute("data-close"))close()});
+$("#goDaily").onclick=()=>start(null);$("#goRes").onclick=()=>start("res");$("#goDlg").onclick=()=>dlg(dayTopic().id);
+document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{P.lv=+b.dataset.lv;hardPref=null;try{localStorage.removeItem("eng-trip-hard")}catch(e){}save();home()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector(".ov.open"))close()});
+home();
+}
+</script>
+</body>
+</html>
