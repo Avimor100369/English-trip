@@ -471,9 +471,18 @@ const mast=t=>{const cs=cards(t);return Math.round(cs.reduce((s,c)=>s+Math.min(4
 function dayTopic(){const d=D();for(let i=0;i<T.length;i++){const t=T[(d+i)%T.length];if(mast(t)<70)return t}return T[d%T.length]}
 
 /* ---------- audio ---------- */
+/* iPhone silent switch: ask iOS to treat our sound as media playback, and keep a silent audio track playing so speech is heard */
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+let SIL=null,silOn=false;
+function silUrl(){const sr=8000,n=sr,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+ return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function unlock(){if(silOn)return;try{if(!SIL){SIL=new Audio(silUrl());SIL.loop=true;SIL.setAttribute("playsinline","");SIL.volume=0.01}const p=SIL.play();silOn=true;if(p&&p.catch)p.catch(()=>{silOn=false})}catch(e){silOn=false}}
+["pointerdown","touchend","click"].forEach(ev=>document.addEventListener(ev,unlock,{capture:true,passive:true}));
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&SIL){SIL.pause();silOn=false}});
 let voice=null;const pickV=()=>{try{const v=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));voice=v.find(v=>/US/i.test(v.lang)&&/google|samantha|natural/i.test(v.name))||v.find(v=>/US/i.test(v.lang))||v[0]||null}catch(e){}};
 if("speechSynthesis" in window){pickV();speechSynthesis.onvoiceschanged=pickV}
-function say(x,slow){try{if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang="en-US";u.rate=slow?.7:[.8,.95,1.05][LV()];if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+function say(x,slow){try{if(!("speechSynthesis" in window))return;unlock();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang="en-US";u.rate=slow?.7:[.8,.95,1.05][LV()];if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let dBuf="",dLive="",dCb=null,rec=null;
 const DI=SR?{start(){return new Promise((res,rej)=>{try{rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
